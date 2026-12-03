@@ -283,12 +283,15 @@ def run(script_name):
         exec(code_obj, scope)
         del code_obj
         del script_content
-        gc.collect()
 
+    except KeyboardInterrupt:
+        print("\nProgram interrupted.")
     except OSError:
         print("Error: {} not found.".format(script_name))
     except Exception as e:
         print("Error running {}: {}".format(script_name, e))
+    finally:
+        gc.collect()
 
 
 # ---------- Networking ----------
