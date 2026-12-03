@@ -303,9 +303,16 @@ For a headless installation, power the Pico normally and connect to TCP port 23 
 ## v0.3.3 changes
 - Decreased clock speed maximum from 260 -> 255
 
+## v0.3.4 changes
+
+- Fixed Telnet Ctrl+C delivery during running scripts by notifying MicroPython of incoming socket data.
+- Handle Telnet Interrupt Process commands as Ctrl+C.
+- Return to PicoShell when a running script is interrupted and collect garbage on exit.
+- Known limitation: continuous, unthrottled terminal output can still prevent reliable interruption.
+
 ## Version
 
-Current version: **0.3.3**
+Current version: **0.3.4**
 
 ## License
 
