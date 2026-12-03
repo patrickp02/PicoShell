@@ -9,7 +9,7 @@ from uio import IOBase
 # Keep this legacy marker for main.py's existing Telnet migration check.
 # PicoShell release version is tracked separately in version.txt.
 PICOSHELL_TELNET_VERSION = "0.2.2"
-TELNET_IMPL_VERSION = "0.3.1"
+TELNET_IMPL_VERSION = "0.3.4"
 
 IAC = 255
 DONT = 254
@@ -17,6 +17,7 @@ DO = 253
 WONT = 252
 WILL = 251
 SB = 250
+IP = 244
 SE = 240
 ECHO = 1
 SUPPRESS_GO_AHEAD = 3
@@ -105,6 +106,9 @@ class TelnetWrapper(IOBase):
                 if byte == IAC:
                     self._telnet_state = 0
                     return IAC
+                if byte == IP:
+                    self._telnet_state = 0
+                    return 3  # Ctrl+C
                 if byte in (WILL, WONT, DO, DONT):
                     self._telnet_state = 2
                     continue
@@ -207,6 +211,9 @@ def accept_telnet_connect(telnet_server):
         last_client_socket.setblocking(False)
         wrapper = TelnetWrapper(last_client_socket)
         uos.dupterm(wrapper)
+        last_client_socket.setsockopt(
+            socket.SOL_SOCKET, 20, uos.dupterm_notify
+        )
 
         print("[INFO] Telnet client accepted")
         print("[MEM] Free:", gc.mem_free(), "Used:", gc.mem_alloc())
